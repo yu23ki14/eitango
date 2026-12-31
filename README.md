@@ -20,7 +20,7 @@ npm test        # サーバーのテスト
 
 ## デプロイ
 
-`npm run deploy`。Claude Code のクラウド環境からは `npm run deploy:cloud`（理由は `scripts/deploy-cloud.mjs`）。
+公開先は https://eitan.en-que.com 。`npm run deploy`。Claude Code のクラウド環境からは `npm run deploy:cloud`（理由は `scripts/deploy-cloud.mjs`）。
 
 単語や送り合う状態の形を変えたら、`public/index.html` の `VER` を上げる。古い画面の人と組まなくなる。
 
