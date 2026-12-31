@@ -54,7 +54,7 @@ body.play h1,body.play #share,body:not(.play) .num,body:not(.play) #quit{display
 <main id="stage"><canvas id="cv" role="img" aria-label="バーガーの店"></canvas><p id="sign"><b id="sName"></b><b id="sCash"></b></p></main>
 <style>
 /* 角の外側の赤もパネル自身が塗る（角丸で抜くと、下地が描かれず黒くなる環境がある） */
-#panel{background:radial-gradient(circle at 24px 24px,#fff 23.5px,var(--choco) 24.5px) 0 0/24px 24px no-repeat,radial-gradient(circle at 0 24px,#fff 23.5px,var(--choco) 24.5px) 100% 0/24px 24px no-repeat,#fff;color:var(--ink);padding:12px 16px 16px;max-height:min(62vh,580px);overflow-y:auto}
+#panel{background:radial-gradient(circle at 24px 24px,#fff 23.5px,var(--choco) 24.5px) 0 0/24px 24px no-repeat,radial-gradient(circle at 0 24px,#fff 23.5px,var(--choco) 24.5px) 100% 0/24px 24px no-repeat,#fff;color:var(--ink);padding:12px 16px 16px;height:min(max(56vh,340px),460px,100vh - 180px);overflow-y:auto;scrollbar-gutter:stable both-edges;scrollbar-width:thin}/* 高さはタブや中身によらず同じ */
 #panel>div{max-width:560px;margin:auto}
 .tabs,.lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:26px;background:#fdeac0;margin-bottom:12px}
 .lv{background:none;padding:0;gap:6px;margin:0 0 12px}
