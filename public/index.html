@@ -9,6 +9,14 @@
 <link rel="canonical" href="https://eitan.en-que.com/">
 <meta property="og:url" content="https://eitan.en-que.com/">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="タンバーガー">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:image" content="https://eitan.en-que.com/ogp.png?v=1">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="コインとお札が舞う中、英単語のかけらを重ねたハンバーガーをクマとネコが見ている">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23da291c'/%3E%3Cpath d='M6 14a10 8 0 0 1 20 0z' fill='%23ffc72c'/%3E%3Cpath d='M5 15h22v3H5z' fill='%23fff'/%3E%3Cpath d='M6 19h20v1a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5z' fill='%23ffc72c'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
@@ -128,7 +136,7 @@ a|bun|dant ar|bi|trar|y co|her|ent cru|cial cyn|i|cal dil|i|gent ex|plic|it fea|
 const SY=new Map(SYL.map(s=>[s.replaceAll('|',''),s.split('|')])),dots=w=>(SY.get(w)||[w]).join('·');
 const cut=w=>{const t=SY.get(w)||[w];if(t.length>1)return t;const m=w.match(/^(qu|[^aeiouy]+)(.+)$/);return m?[m[1],m[2]]:[w.slice(0,2),w.slice(2)]};
 const W=RAW.map((g,l)=>Object.entries(g).flatMap(([pos,s])=>s.split(',').map(x=>{const[en,ja]=x.split(':');return{en,ja,pos,l}})));
-const ALL=W.flat(),BY=new Map(ALL.map(w=>[w.en,w]));
+const ALL=W.flat();
 const $=i=>document.getElementById(i),cv=$('cv'),c=cv.getContext('2d');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,POP='"Dela Gothic One",sans-serif',TXT='"M PLUS Rounded 1c",sans-serif';
 const R=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pickOf=a=>a[Math.random()*a.length|0],shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
@@ -207,8 +215,9 @@ class Shop{
     this.fx.push({type:'out',x,t:clock,ok:true});const q=this.cupXY(x.k);this.say(q,yen(v)+(x.parts.some(p=>p.reg)?' 常連さん':''),GOLD,1.35);this.coins(q,12);cash(this.streak);buzzv(28);this.quake=Math.max(this.quake,.4);this.cols[x.k]=null;this.line=Math.min(24,this.line+1);
     if(clean&&++this.buzz>=BUZZ)this.rushOn();else if(clean&&this.buzz===BUZZ-1){this.banner('あと1個でバズる！','#ffffff',.85);tone(700,1400,.22,'square',.05)}else if(clean&&this.streak%5===0)this.banner(this.streak+'個連続！',hot(this.streak),1);if(!this.cols[x.k])this.guest(x.k)}
   leave(x){this.fx.push({type:'out',x,t:clock,ok:false});this.lost++;this.streak=0;x.parts.forEach(p=>{this.wipe(p);if(!p.done)this.back.push({w:p.w,at:this.n+2})});this.cols[x.k]=null;const n=Math.min(LOSE,this.buzz);this.buzz-=n;this.lostAt=clock;this.lostN=n;this.quake=Math.max(this.quake,.5);buzzv([50,40,50]);this.say(this.cupXY(x.k),'もういい！','#fff',1.1);this.banner(n?'怒って帰った バズ−'+n:'怒って帰った','#ffffff',.8);tone(330,160,.35,'triangle',.12);for(const y of this.cols)if(y)y.left=Math.max(y.left,4);this.guest(x.k)}
-  /* バズって大行列：できあがったバーガーの英語を読んで、日本語の注文に渡す */
-  rushOn(){this.buzz=0;this.rushes++;this.rush=RUSH;this.rhit=0;this.sup=false;const seen=[...this.seen.keys()].map(e=>BY.get(e)),old=ALL.filter(w=>st(w)[3]&&!this.seen.has(w.en)),rest=shuf(W[S.lv].filter(w=>!st(w)[3]&&!this.seen.has(w.en)));
+  /* 単語は、選んでいるレベルからだけ出す。
+     バズって大行列：できあがったバーガーの英語を読んで、日本語の注文に渡す */
+  rushOn(){this.buzz=0;this.rushes++;this.rush=RUSH;this.rhit=0;this.sup=false;const lv=W[S.lv],seen=lv.filter(w=>this.seen.has(w.en)),old=lv.filter(w=>st(w)[3]&&!this.seen.has(w.en)),rest=shuf(lv.filter(w=>!st(w)[3]&&!this.seen.has(w.en)));
     this.pool=[...seen,...shuf(old).slice(0,14)];for(const w of rest){if(this.pool.length>=14)break;this.pool.push(w)}this.known=new Set([...seen,...old].map(w=>w.en));
     this.trayLay();this.trays=[];for(let i=0;i<4;i++)this.trays.push(this.cup(i*.05,i<2));this.call=[null];this.caller(0);
     this.banner('バズった！大行列',GOLD,1.3);this.money([0,this.L.counter],70,1,true);this.quake=1;this.flash=1;this.line=40;buzzv([60,40,60,40,140]);speak('バズった！',1);arp([0,4,7,12,16,19,24],392,'square',.06,.07);hiss(.6,.3)}
