@@ -6,7 +6,9 @@
 - `src/worker.js` API
   - `/api/scores` ランキング（Durable ObjectのSQLite）
 
-単語の覚え具合は、端末のlocalStorageだけに残る。
+単語の覚え具合・貯金・店の段階・おまけは、端末のlocalStorageだけに残る。
+
+店の段階と値段は `SHOPS`、おまけの条件は `COLL`（どちらも `public/index.html`）。店の倍率は貯金だけにかかり、ランキングの売上には効かない。
 
 ## 動かす
 
