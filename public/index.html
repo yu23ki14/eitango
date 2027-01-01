@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>タンバーガー</title>
-<meta name="description" content="英単語の綴りと意味を覚えるお店ゲーム。注文に合わせて単語のかけらを順に重ね、バーガーを売る。90秒の売上でランキング。">
+<meta name="description" content="英単語の綴りと意味を覚えるお店ゲーム。注文に合わせて単語のかけらを順に重ね、バーガーを売る。90秒のポイントでランキング。">
 <meta property="og:title" content="タンバーガー">
 <meta property="og:description" content="英単語を重ねてバーガーを売る、90秒のお店ゲーム。">
 <link rel="canonical" href="https://eitan.en-que.com/">
@@ -37,7 +37,7 @@ header{grid-row:1}#stage{grid-row:2}#panel{grid-row:3}
 header{display:flex;align-items:center;gap:14px;padding:8px 14px;background:var(--deep);min-height:60px}
 h1{font:400 clamp(21px,6.2vw,32px)/1 var(--pop);margin:0;flex:1;white-space:nowrap}
 .num{font-size:13px;line-height:1.1;white-space:nowrap}.num b{display:block;font:400 25px/1.1 var(--pop);font-variant-numeric:tabular-nums}
-#yen{transform-origin:0 60%;transition:transform .16s}#yen{width:max-content}#yen.bump{transform:scale(var(--b,1.28));color:#ffe27a}#tBox.hurry b{color:#ffe27a}#yBox{flex:1;min-width:0}#yMul{font-style:normal;color:#ffe27a;margin-left:4px}#rS{white-space:pre-line}#rT i{display:inline-block;font-style:normal;font-size:.62em;background:#ffc72c;color:#3a1a10;border-radius:99px;padding:.2em .6em;margin-left:.4em;vertical-align:.18em;animation:stamp .35s .1s both cubic-bezier(.3,1.6,.6,1)}@keyframes stamp{from{transform:scale(2.6) rotate(-14deg);opacity:0}}@media(prefers-reduced-motion:reduce){#rT i{animation:none}}
+#yen{transform-origin:0 60%;transition:transform .16s}#yen{width:max-content}#yen.bump{transform:scale(var(--b,1.28));color:#ffe27a}#tBox.hurry b{color:#ffe27a}#yBox{flex:1;min-width:0}#yMul{font-style:normal;color:#ffe27a;margin-left:4px}#rS,#rkNote{white-space:pre-line}#rT i{display:inline-block;font-style:normal;font-size:.62em;background:#ffc72c;color:#3a1a10;border-radius:99px;padding:.2em .6em;margin-left:.4em;vertical-align:.18em;animation:stamp .35s .1s both cubic-bezier(.3,1.6,.6,1)}@keyframes stamp{from{transform:scale(2.6) rotate(-14deg);opacity:0}}@media(prefers-reduced-motion:reduce){#rT i{animation:none}}
 .ic{flex:none;width:44px;height:44px;border:2px solid #ffffff55;border-radius:50%;background:none;display:grid;place-items:center;padding:0}.ic svg{width:22px;height:22px}
 #quit{min-height:44px;padding:0 14px;border:2px solid #ffffff77;border-radius:22px;background:none;font-weight:800}
 body.play h1,body.play #share,body:not(.play) .num,body:not(.play) #quit{display:none}
@@ -114,7 +114,7 @@ details{margin-top:14px;border-top:2px solid var(--line);padding-top:8px;font-si
       <li><b>綴る注文と、読んで選ぶ行列</b>：意味から英語を作る練習と、英語から意味を取る練習では、伸びる力が違う。<a href="https://doi.org/10.1177/0033688209343854">Webb 2009</a></li>
       <li><b>まちがった綴りは見せない</b>：誤った綴りを見ると、その後の綴りが悪くなることがある。<a href="https://doi.org/10.1007/978-94-017-3054-9_9">Dixon &amp; Kaminska 1997</a></li>
       <li><b>音と綴りを一緒に出す</b>：綴りを添えて学ぶと、綴りと発音が伸びた研究が多い。<a href="https://doi.org/10.1044/2019_lshss-voia-18-0135">Colenbrander ほか 2019</a></li>
-      <li>制限時間と売上ランキングは、学習に効くという裏づけを確かめられていません。楽しさのための要素です。</li></ul></details>
+      <li>制限時間とランキングは、学習に効くという裏づけを確かめられていません。楽しさのための要素です。</li></ul></details>
   </div>
 </div></section>
 <script>
@@ -157,9 +157,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,x=>'&#'+x.charCodeAt()+';'),yen=v=
 
 /* ---- ルールの数字 ---- */
 const TIME=90,TILES=9,NC=2,PMAX=5,BUZZ=5,LOSE=2,RUSH=11,RMAX=13,SUPER=8,GAPN=3,NEWMAX=4,DAY=864e5,GAP=[0,.8*DAY,3*DAY,7*DAY]; // GAP：次に「日をあけた正解」と数えるまでの間
-/* 店の段階：[名前, 売上の倍率, その店にするための値段]。売上はすべて貯金になる。ランキングと自己ベストだけは、店の大きさで差がつかないように倍率をかける前の額で比べる。値段は上手な人で合計60回ほどの開店ぶん */
+/* 店の段階：[名前, 売上の倍率, その店にするための値段]。売上はすべて貯金になる。倍率をかける前の額は「ポイント」と呼び、店の大きさで差がつかないように、ランキングと自己ベストはこちらで比べる。値段は上手な人で合計60回ほどの開店ぶん */
 const SHOPS=[['手押しカート',1,0],['キッチンカー',1.5,2e4],['フードコートのテナント',2,45e3],['駅前のテナント',3,75e3],['2号店',5,15e4],['ドライブスルー',8,25e4],['県内10店',12,5e5],['地方チェーン',20,8e5],['全国展開',35,15e5],['自社バーガー工場',60,26e5],['アジア展開',100,45e5],['北米展開',180,9e6],['ヨーロッパ展開',300,16e6],['南極店',500,3e7],['空とぶ店',900,5e7],['海底店',1500,9e7],['宇宙ステーション店',3000,17e7],['月面店',6000,34e7],['小惑星チェーン',12000,75e7],['火星展開',30000,2e9]];
-const times=v=>'×'+v.toLocaleString(),sell=v=>v<1e6?yen(Math.floor(v)):jm(v); // 売上の額。7けたからは「万」「億」で短くする
+const pt=v=>Math.round(v).toLocaleString()+'ポイント',times=v=>'×'+v.toLocaleString(),sell=v=>v<1e6?yen(Math.floor(v)):jm(v); // 売上の額。7けたからは「万」「億」で短くする
 const jm=v=>{v=Math.floor(v);const f=(x,d)=>(Math.floor(x*d+1e-6)/d).toLocaleString();return v>=1e8?'¥'+f(v/1e8,100)+'億':v>=1e4?'¥'+f(v/1e4,v<1e5?100:v<1e6?10:1)+'万':'¥'+v.toLocaleString()};
 /* 色は 赤・黄・白・焼き色 の4系統だけ。COLは [面, 淡い面, 濃い線, 文字] */
 const COL=[['#da291c','#ffe1d6','#8f130b','#ffffff'],['#ffc72c','#fff1c4','#a06a00','#3a1a10']],ICE=['#ffffff','#ffffff','#c9ae86','#3a1a10'],FL=['#8a4b2a','#e09a00','#5a9e3a','#d8402f','#b5651d'],PAPER=['#ffc72c','#ffffff','#da291c','#ffe27a'],GOLD='#ffd84a',RUSHC=['#ffc72c','#ff9a3c','#ffe88f','#ff8d78','#ffb000','#ffd9a0'];
@@ -193,7 +193,7 @@ let clock=0,G=null;
 class Shop{
   constructor(){Object.assign(this,{mul:SHOPS[S.shop][1],t:TIME,over:false,base:0,re:0,cols:Array(NC).fill(null),n:0,tiles:Array(TILES).fill(null),streak:0,run:0,cups:0,lost:0,buzz:0,rush:0,rushes:0,rhit:0,sup:false,trays:null,call:null,lock:0,seen:new Map(),back:[],recent:[],log:new Map(),fresh:0,kept:0,fx:[],parts:[],pops:[],words:[],ban:null,an:Array(8).fill(0),supers:0,quake:0,flash:0,beat:0,k16:-1,line:Math.min(14,7+(S.shop>>1))});
     const lv=W[S.lv];this.isNew=!lv.some(w=>st(w)[3])}
-  /* total は倍率をかける前、sales は画面に出す売上 */
+  /* total はポイント（倍率をかける前）、sales は売上（倍率をかけた後） */
   get total(){return this.base+this.re}
   get sales(){return Math.floor(this.total*this.mul)}
   get tip(){return 1+Math.min(10,this.streak)*.1}
@@ -1554,7 +1554,7 @@ let telling=0;function tell(v,to,mul){const e=$('rT'),id=++telling,n=document.cr
   const m=document.createElement('i');m.textContent=times(mul);e.append(m);if(calm)return;put(v);const t0=performance.now();setTimeout(()=>{if(id===telling&&home)arp([0,7,12,19],523,'square',.05,.06)},250);
   const f=now=>{if(id!==telling)return;const u=clamp((now-t0-350)/650,0,1);put(u<1?v*(to/v)**u:to);if(u<1)requestAnimationFrame(f)};if(v>0)requestAnimationFrame(f);else put(to)}
 function finish(g){const v=g.total,old=S.best,rec=v>old,gain=g.sales,mul=g.mul;if(rec)S.best=v;S.cash+=gain;const won=tally(g);save();idle();tab('solo');$('how').open=false;$('res').hidden=$('rcp').hidden=false;tell(v,gain,mul);
-  const say=()=>{const p=place(v);const t=(rec?'自己ベスト更新！　':'')+(p?.up?`あと${yen(p.up)}で${p.pos-1}位`:p?`${p.pos}位`:'');$('rS').textContent=(t&&mul>1?`倍率なしだと${yen(v)}\n`:'')+t};say();
+  const say=()=>{const p=place(v);const t=(p?.up?`あと${pt(p.up)}で${p.pos-1}位`:p?`${p.pos}位`:'');$('rS').textContent=pt(v)+(rec?'　自己ベスト更新！':'')+(t&&'\n'+t)};say();
   prizes(won);$('rL').innerHTML=[...(mul>1?[['店の倍率（'+SHOPS[S.shop][0]+'）',times(mul)]]:[]),['売れたバーガー',g.cups+'個'],['最長の連続',g.run+'個'],['バズった回数',g.rushes+'回'],['日をあけて覚えていた単語',g.kept+'語（合計'+kept()+'語）']].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');rows($('rW'),sorted(g));$('go').textContent='もう一度、開店';refresh();if(rec){G.confetti(90);submit({n:S.name,y:v}).then(say)}}
 
 /* ---- 店を大きくする ---- */
@@ -1597,8 +1597,8 @@ const api=async body=>{const r=await fetch('/api/scores',{method:body?'PUT':'GET
 async function ranks(){try{const d=await api();RK=(Array.isArray(d.rank)?d.rank:[]).map(v=>({id:String(v.id),n:String(v.n||''),y:Number.isFinite(v.y)?v.y:0}));rkState='on'}catch{rkState='off'}board()}
 async function submit(d){try{UID=(await api(d)).id;try{localStorage.setItem('tsuzuru-uid',UID)}catch{}}catch{}await ranks()}
 function board(){const l=[...RK].sort((a,b)=>b.y-a.y).slice(0,50),ol=$('board');ol.textContent='';
-  l.forEach(r=>{const li=document.createElement('li'),mine=r.id===UID;if(mine)li.className='me';for(const t of[l.filter(q=>q.y>r.y).length+1+'位',String(r.n||'名無し').slice(0,24),yen(r.y)]){const s=document.createElement('span');s.textContent=t;li.append(s)}ol.append(li)});
-  const my=S.best;$('rkNote').textContent=(rkState==='off'?'ランキングにつながりません。記録はこの端末に残っています。':rkState==='wait'?'ランキングを読み込んでいます…':l.length?'自己ベストが、店の倍率をかける前の額で自動で載ります。名前と額はだれでも見られます。':'まだだれも載っていません。1回開店すると載ります。')+(my?`　自己ベスト ${yen(my)}`:'')}
+  l.forEach(r=>{const li=document.createElement('li'),mine=r.id===UID;if(mine)li.className='me';for(const t of[l.filter(q=>q.y>r.y).length+1+'位',String(r.n||'名無し').slice(0,24),r.y.toLocaleString()]){const s=document.createElement('span');s.textContent=t;li.append(s)}ol.append(li)});
+  const my=S.best;$('rkNote').textContent=(rkState==='off'?'ランキングにつながりません。記録はこの端末に残っています。':rkState==='wait'?'ランキングを読み込んでいます…':l.length?'数字はポイントで、自己ベストが自動で載ります。ポイントは、店の倍率をかける前の売上です。名前とポイントはだれでも見られます。':'まだだれも載っていません。1回開店すると載ります。')+(my?`\n自己ベスト ${pt(my)}`:'')}
 
 $('nick').onchange=()=>{S.name=$('nick').value.trim()||nickname();$('nick').value=S.name;save();if(S.best)submit({n:S.name,y:S.best})};
 

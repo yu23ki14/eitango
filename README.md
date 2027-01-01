@@ -8,7 +8,7 @@
 
 単語の覚え具合・貯金・店の段階・おまけは、端末のlocalStorageだけに残る。
 
-店の段階と値段は `SHOPS`、おまけの条件は `COLL`（どちらも `public/index.html`）。店の倍率は売上にかかる。ランキングと自己ベストだけは、倍率をかける前の額で比べる。
+店の段階と値段は `SHOPS`、おまけの条件は `COLL`（どちらも `public/index.html`）。店の倍率は売上にかかる。倍率をかける前の額は「ポイント」と呼び、ランキングと自己ベストはこちらで比べる。
 
 ## 動かす
 
@@ -24,4 +24,4 @@ npm test        # サーバーのテスト
 
 ## ランキングの手入れ
 
-売上はブラウザの自己申告なので、偽の記録は完全には防げない。困った記録は、Cloudflareのダッシュボードで `eitango` の Durable Objects → `Ranking` → Data Studio を開き、名前 `main` の `scores` から消す。
+ポイントはブラウザの自己申告なので、偽の記録は完全には防げない。困った記録は、Cloudflareのダッシュボードで `eitango` の Durable Objects → `Ranking` → Data Studio を開き、名前 `main` の `scores` から消す。

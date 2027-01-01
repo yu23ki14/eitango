@@ -49,7 +49,7 @@ export class Ranking extends DurableObject {
       CREATE INDEX IF NOT EXISTS scores_best ON scores (kind, best DESC, at)`);
   }
   top() { return this.sql.exec("SELECT id, name AS n, best AS y FROM scores WHERE kind = 'rank' ORDER BY best DESC, at LIMIT 100").toArray(); }
-  record(id, name, best) { // 名前はいつでも変わる。売上は自己ベストだけ残す
+  record(id, name, best) { // 名前はいつでも変わる。ポイントは自己ベストだけ残す
     this.sql.exec(`INSERT INTO scores (kind, id, name, best, mid, at) VALUES ('rank', ?1, ?2, ?3, '', ?4)
       ON CONFLICT (kind, id) DO UPDATE SET name = ?2, at = CASE WHEN ?3 > best THEN ?4 ELSE at END, best = MAX(best, ?3)`, id, name, best, Date.now());
   }
