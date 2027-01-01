@@ -37,14 +37,14 @@ header{grid-row:1}#stage{grid-row:2}#panel{grid-row:3}
 header{display:flex;align-items:center;gap:14px;padding:8px 14px;background:var(--deep);min-height:60px}
 h1{font:400 clamp(21px,6.2vw,32px)/1 var(--pop);margin:0;flex:1;white-space:nowrap}
 .num{font-size:13px;line-height:1.1;white-space:nowrap}.num b{display:block;font:400 25px/1.1 var(--pop);font-variant-numeric:tabular-nums}
-#yen{transform-origin:0 60%;transition:transform .16s}#yen.bump{transform:scale(1.28);color:#ffe27a}#tBox.hurry b{color:#ffe27a}#yBox{flex:1}
+#yen{transform-origin:0 60%;transition:transform .16s}#yen{width:max-content}#yen.bump{transform:scale(var(--b,1.28));color:#ffe27a}#tBox.hurry b{color:#ffe27a}#yBox{flex:1;min-width:0}#yMul{font-style:normal;color:#ffe27a;margin-left:4px}#rS{white-space:pre-line}#rT i{display:inline-block;font-style:normal;font-size:.62em;background:#ffc72c;color:#3a1a10;border-radius:99px;padding:.2em .6em;margin-left:.4em;vertical-align:.18em;animation:stamp .35s .1s both cubic-bezier(.3,1.6,.6,1)}@keyframes stamp{from{transform:scale(2.6) rotate(-14deg);opacity:0}}@media(prefers-reduced-motion:reduce){#rT i{animation:none}}
 .ic{flex:none;width:44px;height:44px;border:2px solid #ffffff55;border-radius:50%;background:none;display:grid;place-items:center;padding:0}.ic svg{width:22px;height:22px}
 #quit{min-height:44px;padding:0 14px;border:2px solid #ffffff77;border-radius:22px;background:none;font-weight:800}
 body.play h1,body.play #share,body:not(.play) .num,body:not(.play) #quit{display:none}
 </style>
 <header>
   <h1>タンバーガー</h1>
-  <div class="num" id="tBox">閉店まで<b id="time">90</b></div><div class="num" id="yBox">売上<b id="yen">¥0</b></div>
+  <div class="num" id="tBox">閉店まで<b id="time">90</b></div><div class="num" id="yBox"><span>売上<i id="yMul"></i></span><b id="yen">¥0</b></div>
   <button id="quit">やめる</button>
   <button class="ic" id="share" aria-label="共有して友だちを呼ぶ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 7l4-4 4 4M5 12v8h14v-8"/></svg></button>
   <button class="ic" id="mute" aria-label="音"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path id="sOn" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path id="sOff" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
@@ -157,8 +157,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,x=>'&#'+x.charCodeAt()+';'),yen=v=
 
 /* ---- ルールの数字 ---- */
 const TIME=90,TILES=9,NC=2,PMAX=5,BUZZ=5,LOSE=2,RUSH=11,RMAX=13,SUPER=8,GAPN=3,NEWMAX=4,DAY=864e5,GAP=[0,.8*DAY,3*DAY,7*DAY]; // GAP：次に「日をあけた正解」と数えるまでの間
-/* 店の段階：[名前, もうけの倍率, その店にするための値段]。倍率は貯金だけにかかり、売上とランキングには効かない。値段は上手な人で合計60回ほどの開店ぶん */
+/* 店の段階：[名前, 売上の倍率, その店にするための値段]。売上はすべて貯金になる。ランキングと自己ベストだけは、店の大きさで差がつかないように倍率をかける前の額で比べる。値段は上手な人で合計60回ほどの開店ぶん */
 const SHOPS=[['手押しカート',1,0],['キッチンカー',1.5,2e4],['フードコートのテナント',2,45e3],['駅前のテナント',3,75e3],['2号店',5,15e4],['ドライブスルー',8,25e4],['県内10店',12,5e5],['地方チェーン',20,8e5],['全国展開',35,15e5],['自社バーガー工場',60,26e5],['アジア展開',100,45e5],['北米展開',180,9e6],['ヨーロッパ展開',300,16e6],['南極店',500,3e7],['空とぶ店',900,5e7],['海底店',1500,9e7],['宇宙ステーション店',3000,17e7],['月面店',6000,34e7],['小惑星チェーン',12000,75e7],['火星展開',30000,2e9]];
+const times=v=>'×'+v.toLocaleString(),sell=v=>v<1e6?yen(Math.floor(v)):jm(v); // 売上の額。7けたからは「万」「億」で短くする
 const jm=v=>{v=Math.floor(v);const f=(x,d)=>(Math.floor(x*d+1e-6)/d).toLocaleString();return v>=1e8?'¥'+f(v/1e8,100)+'億':v>=1e4?'¥'+f(v/1e4,v<1e5?100:v<1e6?10:1)+'万':'¥'+v.toLocaleString()};
 /* 色は 赤・黄・白・焼き色 の4系統だけ。COLは [面, 淡い面, 濃い線, 文字] */
 const COL=[['#da291c','#ffe1d6','#8f130b','#ffffff'],['#ffc72c','#fff1c4','#a06a00','#3a1a10']],ICE=['#ffffff','#ffffff','#c9ae86','#3a1a10'],FL=['#8a4b2a','#e09a00','#5a9e3a','#d8402f','#b5651d'],PAPER=['#ffc72c','#ffffff','#da291c','#ffe27a'],GOLD='#ffd84a',RUSHC=['#ffc72c','#ff9a3c','#ffe88f','#ff8d78','#ffb000','#ffd9a0'];
@@ -190,9 +191,11 @@ const buzzv=p=>{try{if(S.snd)navigator.vibrate?.(p)}catch{}};
 /* ---- 店 ---- */
 let clock=0,G=null;
 class Shop{
-  constructor(){Object.assign(this,{t:TIME,over:false,base:0,re:0,cols:Array(NC).fill(null),n:0,tiles:Array(TILES).fill(null),streak:0,run:0,cups:0,lost:0,buzz:0,rush:0,rushes:0,rhit:0,sup:false,trays:null,call:null,lock:0,seen:new Map(),back:[],recent:[],log:new Map(),fresh:0,kept:0,fx:[],parts:[],pops:[],words:[],ban:null,an:Array(8).fill(0),supers:0,quake:0,flash:0,beat:0,k16:-1,line:Math.min(14,7+(S.shop>>1))});
+  constructor(){Object.assign(this,{mul:SHOPS[S.shop][1],t:TIME,over:false,base:0,re:0,cols:Array(NC).fill(null),n:0,tiles:Array(TILES).fill(null),streak:0,run:0,cups:0,lost:0,buzz:0,rush:0,rushes:0,rhit:0,sup:false,trays:null,call:null,lock:0,seen:new Map(),back:[],recent:[],log:new Map(),fresh:0,kept:0,fx:[],parts:[],pops:[],words:[],ban:null,an:Array(8).fill(0),supers:0,quake:0,flash:0,beat:0,k16:-1,line:Math.min(14,7+(S.shop>>1))});
     const lv=W[S.lv];this.isNew=!lv.some(w=>st(w)[3])}
+  /* total は倍率をかける前、sales は画面に出す売上 */
   get total(){return this.base+this.re}
+  get sales(){return Math.floor(this.total*this.mul)}
   get tip(){return 1+Math.min(10,this.streak)*.1}
   /* 次の単語。続けて出さず、間に客を挟む。日をあけて戻す単語は「常連さん」 */
   get room(){return Math.min(PMAX,this.tiles.filter(t=>!t).length)}
@@ -203,11 +206,11 @@ class Shop{
         if(wk.length&&Math.random()<.4)w=pickOf(wk);else if(nw.length&&this.fresh<lim){w=pickOf(nw);this.fresh++}
         else{const old=l.filter(x=>st(x)[3]).sort((a,b)=>(this.seen.get(a.en)?.n||0)-(this.seen.get(b.en)?.n||0)||st(a)[3]-st(b)[3]);w=old.length?pickOf(old.slice(0,4)):pickOf(l.length?l:W[S.lv].filter(x=>cut(x.en).length<=max))}}}
     this.recent.push(w.en);return{w,reg}}
-  part(pos,max=this.room,whole){const{w,reg}=this.word(pos,max),s=this.seen.get(w.en),lv=st(w)[0];const stage=s?(s.bad?0:Math.min(3,lv+(s.n>1?1:0)||1)):st(w)[3]&&!isWeak(w)?Math.min(3,Math.max(1,lv)):0;
-    let cs=cut(w.en);if(stage>=2&&!whole){const k=cs.findIndex(t=>/[aeiouy]{2}|(.)\1/.test(t)&&t.length>2),j=k>=0?k:cs.findIndex(t=>t.length>2);if(j>=0&&cs.length-1+cs[j].length<=max)cs=[...cs.slice(0,j),...cs[j],...cs.slice(j+1)]}
+  part(pos,max=this.room){const{w,reg}=this.word(pos,max),s=this.seen.get(w.en),lv=st(w)[0];const stage=s?(s.bad?0:Math.min(3,lv+(s.n>1?1:0)||1)):st(w)[3]&&!isWeak(w)?Math.min(3,Math.max(1,lv)):0;
+    const cs=cut(w.en); // 難しくなっても、かけらは音節のまま。変わるのは綴りと色のヒントだけ
     if(s)s.bad=0;return{w,cs,i:0,stage,bad:0,done:false,reg,look:clock}}
   guest(k){const late=1-this.t/TIME,dbl=this.t<TIME-22&&Math.random()<.34&&!this.cols.some(x=>x&&x.parts.length>1);
-    let parts;if(dbl){const m=this.room,p=this.part('a',Math.min(3,m-2),true);parts=[p,this.part('n',m-p.cs.length,true)]}else parts=[this.part()];
+    let parts;if(dbl){const m=this.room,p=this.part('a',Math.min(3,m-2));parts=[p,this.part('n',m-p.cs.length)]}else parts=[this.part()];
     const x={n:this.n++,k,kind:Math.random()*8|0,born:clock,parts,max:(dbl?25:16)-late*5+Math.max(0,parts.reduce((a,p)=>a+p.cs.length,0)-2)*1.5,left:0};if(!this.cups&&!this.lost)x.max*=1+k*.35;x.left=x.max;this.cols[k]=x;this.fill(x);
     const m=parts[0];if(m.stage===0)speak(m.w.en);tone(880,1180,.07,'sine',.05);return x}
   /* 注文に必要な材料は、最初から全部台に出す */
@@ -229,7 +232,7 @@ class Shop{
     this.words.push({k:x.k,w,t:clock,kept:p.kept});if(x.parts.every(q=>q.done))this.serve(x);else this.say(this.above(x.k),'あと1つ！','#fff',.85)}
   price(x){const ps=x.parts.map(p=>p.w.en.length*20+140);let v=ps.reduce((a,b)=>a+b,0)*(ps.length>1?1.3:1);if(x.parts.some(p=>p.reg))v*=1.5;return Math.round(v*(1+.5*clamp(x.left/x.max,0,1))*this.tip/10)*10}
   serve(x){const clean=!x.parts.some(p=>p.bad),v=this.price(x);this.base+=v;this.cups++;this.an[x.kind]++;if(clean){this.streak++;this.run=Math.max(this.run,this.streak)}
-    this.fx.push({type:'out',x,t:clock,ok:true});const q=this.cupXY(x.k);this.say(this.above(x.k),yen(v)+(x.parts.some(p=>p.reg)?' 常連さん':''),GOLD,1.35);this.coins(q,12);cash(this.streak);buzzv(28);this.quake=Math.max(this.quake,.4);this.cols[x.k]=null;this.line=Math.min(24,this.line+1);
+    this.fx.push({type:'out',x,t:clock,ok:true});const q=this.cupXY(x.k);this.say(this.above(x.k),sell(v*this.mul)+(x.parts.some(p=>p.reg)?' 常連さん':''),GOLD,1.35);this.coins(q,12);cash(this.streak);buzzv(28);this.quake=Math.max(this.quake,.4);this.cols[x.k]=null;this.line=Math.min(24,this.line+1);
     if(clean&&++this.buzz>=BUZZ)this.rushOn();else if(clean&&this.buzz===BUZZ-1){this.banner('あと1個でバズる！','#ffffff',.85);tone(700,1400,.22,'square',.05)}else if(clean&&this.streak%5===0)this.banner(this.streak+'個連続！',hot(this.streak),1);if(!this.cols[x.k])this.guest(x.k)}
   leave(x){this.fx.push({type:'out',x,t:clock,ok:false});this.lost++;this.streak=0;x.parts.forEach(p=>{this.wipe(p);if(!p.done)this.back.push({w:p.w,at:this.n+2})});this.cols[x.k]=null;const n=Math.min(LOSE,this.buzz);this.buzz-=n;this.lostAt=clock;this.lostN=n;this.quake=Math.max(this.quake,.5);buzzv([50,40,50]);this.say(this.cupXY(x.k),'もういい！','#fff',1.1);this.banner(n?'怒って帰った バズ−'+n:'怒って帰った','#ffffff',.8);tone(330,160,.35,'triangle',.12);for(const y of this.cols)if(y)y.left=Math.max(y.left,4);this.guest(x.k)}
   /* 単語は、選んでいるレベルからだけ出す。
@@ -245,7 +248,7 @@ class Shop{
   grab(i){const t=this.trays[i];if(!t||clock<t.born||this.lock>0)return;const k=this.call.findIndex(x=>x.w.en===t.w.en);
     if(k<0){this.streak=0;this.rush-=.8;this.lock=.35;t.no=clock;this.say(this.trayXY(i),t.w.ja,'#fff',.95);tone(190,95,.22,'sawtooth',.1);buzzv(70);return}
     this.streak++;this.run=Math.max(this.run,this.streak);this.rhit++;const v=Math.round((t.w.en.length*12+90)*(this.sup?3:2)*this.tip/10)*10;this.re+=v;this.cups++;this.an[this.call[k].kind]++;this.words.push({k:.5,w:t.w,t:clock});const q=this.cupXY(.5);this.fx.push({type:'cup',i,k:.5,w:t.w,t:clock});this.fx.push({type:'out',x:{...this.call[k],parts:[]},t:clock,ok:true});
-    this.say(this.above(.5),yen(v),GOLD,1.9);this.money(q,this.sup?46:Math.min(40,18+this.rhit*2),this.sup?1.15:.85+Math.min(.25,this.rhit*.03));cash(this.rhit);for(let k=0;k<(this.sup?6:3);k++){const f=R(2300,3600);tone(f,f*1.01,.14,'triangle',.05,.16+k*.055)}bump();speak(t.w.en);buzzv(20);this.quake=Math.max(this.quake,.45);this.rush=Math.min(RMAX,this.rush+Math.max(0,.55-.02*this.rhit));{const j=(i+1+(Math.random()*3|0))%4;this.trays[i]=this.trays[j]=null;this.trays[i]=this.cup(.06,true);this.trays[j]=this.cup(.06)}this.caller(k);
+    this.say(this.above(.5),sell(v*this.mul),GOLD,1.9);this.money(q,this.sup?46:Math.min(40,18+this.rhit*2),this.sup?1.15:.85+Math.min(.25,this.rhit*.03));cash(this.rhit);for(let k=0;k<(this.sup?6:3);k++){const f=R(2300,3600);tone(f,f*1.01,.14,'triangle',.05,.16+k*.055)}bump();speak(t.w.en);buzzv(20);this.quake=Math.max(this.quake,.45);this.rush=Math.min(RMAX,this.rush+Math.max(0,.55-.02*this.rhit));{const j=(i+1+(Math.random()*3|0))%4;this.trays[i]=this.trays[j]=null;this.trays[i]=this.cup(.06,true);this.trays[j]=this.cup(.06)}this.caller(k);
     if(this.rhit===SUPER){this.sup=true;this.supers++;this.rush=RMAX;this.banner('超バズ！ 3倍','#ffffff',1.4);this.money([0,this.L.counter],110,1.2,true);this.quake=1.2;this.flash=1;speak('超バズ！',1);arp([0,4,7,12,16,19,24,28,31],523,'square',.05,.055);buzzv([80,30,80,30,200])}}
   /* 演出 */
   banner(text,col,big=1){this.ban={text,col,big,t:clock}}
@@ -1531,28 +1534,34 @@ function drawShop(B){const{w,h,cw,ox,cardH,cardY,base,counter,room}=B.L,q=calm?0
 function size(){const w=cv.clientWidth,h=cv.clientHeight,d=Math.min(2,devicePixelRatio||1);if(!w||!h)return;cv.width=w*d;cv.height=h*d;c.setTransform(d,0,0,d,0,0);HM.still=false;G?.layout(w,h)}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();if(home||!G)return;const q=cv.getBoundingClientRect();G.press(e.clientX-q.left,e.clientY-q.top)});
 $('stage').addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});for(const t of['gesturestart','dblclick'])document.addEventListener(t,e=>{if(!home)e.preventDefault()},{passive:false});
-let shownT='',shownY=0;function hud(){const t=Math.ceil(Math.max(0,G.t));if(shownT!==t){shownT=t;$('time').textContent=t;$('tBox').classList.toggle('hurry',t<=10);if(!G.over){if(t<=5&&t>0)tone(880,880,.06,'square',.05);if(t===10)speak('まもなく閉店',1)}}const y=G.total;shownY+=(y-shownY)*.25;if(Math.abs(y-shownY)<6)shownY=y;const s=yen(Math.round(shownY/10)*10);if($('yen').textContent!==s)$('yen').textContent=s}
+let shownT='',shownY=0;function hud(){const t=Math.ceil(Math.max(0,G.t));if(shownT!==t){shownT=t;$('time').textContent=t;$('tBox').classList.toggle('hurry',t<=10);if(!G.over){if(t<=5&&t>0)tone(880,880,.06,'square',.05);if(t===10)speak('まもなく閉店',1)}}const y=G.sales;shownY+=(y-shownY)*.25;if(Math.abs(y-shownY)<Math.max(6,y*2e-4))shownY=y;const s=sell(shownY===y?y:Math.round(shownY/10)*10);const e=$('yen');if(e.textContent!==s){const n=e.textContent.length;e.textContent=s;if(n!==s.length||fitW!==innerWidth)fitYen(e)}}
+/* 桁が増えても、はねたときも「やめる」に重ねない */
+let fitW=0;function fitYen(e){fitW=innerWidth;e.style.fontSize='';const a=$('yBox').clientWidth,w=e.scrollWidth,k=Math.min(1,a/w/1.06);e.style.fontSize=25*k+'px';e.style.setProperty('--b',Math.min(1.28,a/(w*k)))}
 let last=0;function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||0);last=now;clock+=dt;if(!G?.L)return;
   if(home){G.step(dt);drawHome(G);return}if(!G.over){G.t-=dt;if(G.t<=0)close()}
   G.step(dt);hud();drawShop(G)}
 
 /* ---- 開店と閉店 ---- */
-function open(){home=false;shownY=0;G=new Shop();$('panel').hidden=true;document.body.classList.add('play');size();for(let k=0;k<NC;k++)G.guest(k);tone(1568,1570,.3,'triangle',.15);tone(1319,1320,.4,'triangle',.15,.18)}
+function open(){home=false;shownY=0;G=new Shop();$('yMul').textContent=G.mul>1?times(G.mul):'';$('panel').hidden=true;document.body.classList.add('play');size();for(let k=0;k<NC;k++)G.guest(k);tone(1568,1570,.3,'triangle',.15);tone(1319,1320,.4,'triangle',.15,.18)}
 function idle(){home=true;document.body.classList.remove('play');$('panel').hidden=false;G=new Shop();const q=cv.clientWidth;if(q)G.layout(q,cv.clientHeight);HM.still=false;try{speechSynthesis.cancel()}catch{}}
 function close(){const g=G;g.t=0;g.over=true;arp([12,7,4,0],523,'triangle',.16,.12);S.plays++;setTimeout(()=>G===g&&finish(g),1100)}
 const listen='<svg viewBox="0 0 24 24" fill="none" stroke="#3a1a10" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="発音を聞く"><path d="M4 9v6h4l5 4V5L8 9Z" fill="#3a1a10"/><path d="M16.5 9a4 4 0 0 1 0 6"/></svg>',MARK=['<svg viewBox="0 0 24 24" aria-label="ミスあり"><path d="M5 5 19 19M19 5 5 19" stroke="#8a6a55" stroke-width="4" stroke-linecap="round"/></svg>','<svg viewBox="0 0 24 24" aria-label="正解"><circle cx="12" cy="12" r="8" fill="none" stroke="#c4200f" stroke-width="4"/></svg>'];
 const rows=(e,l)=>{e.innerHTML=l.map(x=>`<button data-w="${x.w.en}">${x.m??MARK[+x.ok]}<b lang="en">${dots(x.w.en)}</b><em>${esc(x.w.ja)}</em></button>`).join('')};
 for(const i of['rW','bkList'])$(i).onclick=e=>{const b=e.target.closest('button');if(!b)return;spoke=0;speak(b.dataset.w)};
 const sorted=g=>[...g.log.values()].sort((x,y)=>x.ok-y.ok),kept=()=>ALL.filter(w=>st(w)[0]>=2).length;
-function finish(g){const v=g.total,old=S.best,rec=v>old,gain=Math.floor(v*SHOPS[S.shop][1]);if(rec)S.best=v;S.cash+=gain;const won=tally(g);save();idle();tab('solo');$('how').open=false;$('res').hidden=$('rcp').hidden=false;$('rT').textContent='売上 '+yen(v);
-  const say=()=>{const p=place(v);$('rS').textContent=(rec?'自己ベスト更新！　':'')+(p?.up?`あと${yen(p.up)}で${p.pos-1}位`:p?`${p.pos}位`:'')};say();
-  prizes(won);$('rL').innerHTML=[['もうけ（'+SHOPS[S.shop][0]+' ×'+SHOPS[S.shop][1].toLocaleString()+'）',jm(gain)],['売れたバーガー',g.cups+'個'],['最長の連続',g.run+'個'],['バズった回数',g.rushes+'回'],['日をあけて覚えていた単語',g.kept+'語（合計'+kept()+'語）']].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');rows($('rW'),sorted(g));$('go').textContent='もう一度、開店';refresh();if(rec){G.confetti(90);submit({n:S.name,y:v}).then(say)}}
+/* 閉店後の売上。倍率の印が押されて、額がかけ算のぶんだけ増える */
+let telling=0;function tell(v,to,mul){const e=$('rT'),id=++telling,n=document.createElement('span'),put=x=>n.textContent='売上 '+sell(x);put(to);e.replaceChildren(n);if(mul<=1)return;
+  const m=document.createElement('i');m.textContent=times(mul);e.append(m);if(calm)return;put(v);const t0=performance.now();setTimeout(()=>{if(id===telling&&home)arp([0,7,12,19],523,'square',.05,.06)},250);
+  const f=now=>{if(id!==telling)return;const u=clamp((now-t0-350)/650,0,1);put(u<1?v*(to/v)**u:to);if(u<1)requestAnimationFrame(f)};if(v>0)requestAnimationFrame(f);else put(to)}
+function finish(g){const v=g.total,old=S.best,rec=v>old,gain=g.sales,mul=g.mul;if(rec)S.best=v;S.cash+=gain;const won=tally(g);save();idle();tab('solo');$('how').open=false;$('res').hidden=$('rcp').hidden=false;tell(v,gain,mul);
+  const say=()=>{const p=place(v);const t=(rec?'自己ベスト更新！　':'')+(p?.up?`あと${yen(p.up)}で${p.pos-1}位`:p?`${p.pos}位`:'');$('rS').textContent=(t&&mul>1?`倍率なしだと${yen(v)}\n`:'')+t};say();
+  prizes(won);$('rL').innerHTML=[...(mul>1?[['店の倍率（'+SHOPS[S.shop][0]+'）',times(mul)]]:[]),['売れたバーガー',g.cups+'個'],['最長の連続',g.run+'個'],['バズった回数',g.rushes+'回'],['日をあけて覚えていた単語',g.kept+'語（合計'+kept()+'語）']].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');rows($('rW'),sorted(g));$('go').textContent='もう一度、開店';refresh();if(rec){G.confetti(90);submit({n:S.name,y:v}).then(say)}}
 
 /* ---- 店を大きくする ---- */
 function growUI(){for(const i of['growA','growB']){const e=$(i),k=S.shop,n=SHOPS[k+1],P=(a,b,sm)=>{const p=document.createElement('p');if(sm)p.className='sm';for(const t of[a,b]){const s=document.createElement('span');s.textContent=t;p.append(s)}return p};e.replaceChildren();
     if(!n){e.append(P('火星まで来ました。もう行くところがありません！','',true));continue}
     if(S.cash>=n[2]){const b=document.createElement('button');b.textContent=`「${n[0]}」にする ${jm(n[2])}`;b.onclick=grow;e.append(b)}
-    else{const b=document.createElement('div'),f=document.createElement('i');b.className='bar';f.style.width=S.cash/n[2]*100+'%';b.append(f);e.append(b,P(`あと${jm(Math.ceil((n[2]-S.cash)/1000)*1000)}で「${n[0]}」`,`もうけ ×${SHOPS[k][1].toLocaleString()} → ×${n[1].toLocaleString()}`,true))}}
+    else{const b=document.createElement('div'),f=document.createElement('i');b.className='bar';f.style.width=S.cash/n[2]*100+'%';b.append(f);e.append(b,P(`あと${jm(Math.ceil((n[2]-S.cash)/1000)*1000)}で「${n[0]}」`,`売上 ${times(SHOPS[k][1])} → ${times(n[1])}`,true))}}
   if(S.shop<19&&S.cash>=SHOPS[S.shop+1][2])$('lvA').before($('growA'));else $('msg').after($('growA')); // 買えるときは、開店ボタンより上に出す
   $('sName').textContent=`${S.shop+1}/20　${SHOPS[S.shop][0]}`;$('sCash').textContent='貯金 '+jm(S.cash);$('colH').textContent=`おまけコレクション ${COLL.filter(x=>S.got[x.id]).length}/${COLL.length}`;
   $('coll').replaceChildren(...COLL.map(x=>{const li=document.createElement('li'),got=S.got[x.id],v=Math.min(x.goal,x.val());li.className=got?'got':'';li.append(toy(x,got),label(got?x.n:'？？？',x.rule+(got?'':`（${v}/${x.goal}）`)));return li}))}
@@ -1589,7 +1598,7 @@ async function ranks(){try{const d=await api();RK=(Array.isArray(d.rank)?d.rank:
 async function submit(d){try{UID=(await api(d)).id;try{localStorage.setItem('tsuzuru-uid',UID)}catch{}}catch{}await ranks()}
 function board(){const l=[...RK].sort((a,b)=>b.y-a.y).slice(0,50),ol=$('board');ol.textContent='';
   l.forEach(r=>{const li=document.createElement('li'),mine=r.id===UID;if(mine)li.className='me';for(const t of[l.filter(q=>q.y>r.y).length+1+'位',String(r.n||'名無し').slice(0,24),yen(r.y)]){const s=document.createElement('span');s.textContent=t;li.append(s)}ol.append(li)});
-  const my=S.best;$('rkNote').textContent=(rkState==='off'?'ランキングにつながりません。記録はこの端末に残っています。':rkState==='wait'?'ランキングを読み込んでいます…':l.length?'自己ベストが自動で載ります。名前と売上はだれでも見られます。':'まだだれも載っていません。1回開店すると載ります。')+(my?`　自己ベスト ${yen(my)}`:'')}
+  const my=S.best;$('rkNote').textContent=(rkState==='off'?'ランキングにつながりません。記録はこの端末に残っています。':rkState==='wait'?'ランキングを読み込んでいます…':l.length?'自己ベストが、店の倍率をかける前の額で自動で載ります。名前と額はだれでも見られます。':'まだだれも載っていません。1回開店すると載ります。')+(my?`　自己ベスト ${yen(my)}`:'')}
 
 $('nick').onchange=()=>{S.name=$('nick').value.trim()||nickname();$('nick').value=S.name;save();if(S.best)submit({n:S.name,y:S.best})};
 
